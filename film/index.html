@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indovina il film</title>
+<meta name="description" content="Gioco di gruppo: ascolta l’indizio, premi il buzzer per primo e indovina il film.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Limelight&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{color-scheme:dark;margin:0;background:#4a0716;color:#fff;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+#hall{position:relative;min-height:100%;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 300px,#a31530,#4a0716 75%)}
+.drape{position:absolute;top:0;bottom:0;width:max(14px,calc(50vw - 420px));background:repeating-linear-gradient(90deg,#8d0f26 0,#d4213f 18px,#b3172f 30px,#6b0a1c 46px)}
+.drape.l{left:0}.drape.r{right:0;transform:scaleX(-1)}
+#val{position:relative;height:46px;flex:none;background:radial-gradient(ellipse 46px 40px at 45px 0,#d4213f 0 78%,#6b0a1c 80% 97%,transparent 100%) 0 0/90px 46px repeat-x}
+main{position:relative;flex:1;width:min(100% - 48px,740px);margin:0 auto;padding:12px 0 28px;display:flex;flex-direction:column}
+main>section{display:flex;flex-direction:column;gap:14px;flex:1}
+h1,h2{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,46px);text-align:center;margin-bottom:14px}
+h2{font-size:26px}
+p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>button{flex:1 1 auto}.sp{justify-content:space-between}.sp>button{flex:none}
+button,select,input[type=text]{font:600 16px Figtree,system-ui,sans-serif;min-height:46px;border-radius:8px;border:2px solid #fff;padding:0 16px;background:transparent;color:#fff}
+input[type=text]{background:#fff;color:#2a0a12;flex:1 1 200px}input::placeholder{color:#7a5660}
+select option{color:#111;background:#fff}
+button{cursor:pointer}button:hover{background:#ffffff26}
+:focus-visible{outline:3px solid #6ff0e0;outline-offset:3px}
+.go{background:#6ff0e0;border-color:#6ff0e0;color:#06302c}.go:hover{background:#a5fff4}
+button:disabled{opacity:.45;cursor:default}
+label.ck{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:#6ff0e0}
+.card{border:10px solid #17060a;border-radius:6px;background:radial-gradient(#fff,#f6e4e8);color:#2a0a12;text-align:center;display:flex;flex-direction:column}
+.card .c{flex:1;display:grid;place-items:center;padding:clamp(18px,4vw,36px);font-weight:600;line-height:1.35;text-wrap:balance}
+.card .r{background:#17060a;color:#fff;padding:12px 8px 4px}
+.card .r b{display:block;font:400 22px/1.15 Limelight,Georgia,serif}
+.card .r i{font-style:normal;color:#6ff0e0;font-weight:800}
+.nores .r{display:none}
+.big{box-shadow:0 0 70px #ffd9e055}.big .c{font-size:clamp(21px,3.6vw,30px);min-height:190px}.big .r b{font-size:30px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+#list .c{font-size:18px}
+.turn{background:#6ff0e0;color:#06302c;border-radius:8px;padding:14px 18px;font-size:22px;font-weight:800;text-align:center;overflow-wrap:anywhere}
+.turn small{display:block;font-size:15px;font-weight:600}
+.note{color:#ffd9e0}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+li{display:flex;gap:10px;align-items:center;min-height:48px;padding:0 6px 0 14px;background:#2b040d99}
+li span{flex:1;overflow-wrap:anywhere}li b{font-size:22px;min-width:28px;text-align:center}li button{padding:0;width:44px;min-height:44px;border:0}
+li.off span{opacity:.6}
+#buzz{align-self:center;width:min(74vw,330px);aspect-ratio:1;border-radius:50%;border:14px solid #17060a;font:400 clamp(34px,10vw,46px)/1.1 Limelight,Georgia,serif;padding:12px;margin:8px 0;color:#06302c;background:radial-gradient(circle at 38% 26%,#e3fffb,#6ff0e0 38%,#1fae9f);box-shadow:0 14px 0 #0d0305,0 0 60px #6ff0e077;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere}
+#buzz:active:not(:disabled){transform:translateY(9px);box-shadow:0 5px 0 #0d0305}
+#buzz:disabled{opacity:1;color:#f3cdd5;background:radial-gradient(circle at 38% 26%,#a14457,#6b1a2c 50%,#43101c);box-shadow:0 14px 0 #0d0305}
+#buzz.me{color:#4a0716;background:radial-gradient(circle at 38% 26%,#fff,#ffe9ee 45%,#f5a9b8)}
+#buzz.long{font-size:28px}
+#pmsg{text-align:center;font-size:18px;font-weight:600;min-height:54px}
+.home{gap:14px}
+#code{text-transform:uppercase;flex:0 1 130px}#code::placeholder{text-transform:none}
+#inv{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:#2b040dcc;border-radius:8px;padding:16px}#qr{width:168px;background:#fff;border-radius:6px;padding:6px;line-height:0}#qr svg{width:100%;height:auto}#inv>div:last-child{flex:1 1 220px;display:grid;gap:8px;justify-items:start}#hcode{font:400 40px/1 Limelight,Georgia,serif;letter-spacing:.08em}
+.home>div,.home>form{background:#2b040dcc;border-radius:8px;padding:20px;display:grid;gap:12px}
+#seats{position:relative;display:block;width:100%;height:80px;flex:none}
+</style></head><body><div id="hall">
+<div class="drape l"></div><div class="drape r"></div><div id="val"></div>
+<main>
+<h1>Indovina il film</h1>
+<section id="home" class="home">
+<form id="join"><h2>Gioca con il buzzer</h2><p>Ascolta l’indizio e premi per primo: chi è il più veloce risponde.</p><div class="row"><input type="text" id="name" maxlength="20" autocomplete="nickname" aria-label="Il tuo nome" placeholder="Il tuo nome"><input type="text" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Codice partita" placeholder="Codice"><button class="go">Entra in gioco</button></div></form>
+<div><h2>Conduci la partita</h2><p>Leggi le carte ad alta voce, vedi chi ha premuto per primo e assegna i punti.</p><div class="row"><button id="tohost">Conduci</button></div></div>
+<div><h2>Leggi le carte</h2><p>Tutte le 100 carte, con indizio e risposta. Funziona anche da solo.</p><div class="row"><button id="toread">Apri le carte</button></div></div>
+</section>
+<section id="read" hidden>
+<div class="row sp"><button data-home>Indietro</button><select id="era" aria-label="Epoca"><option value="0-9999">Tutti i film</option><option value="0-1979">Fino al 1979</option><option value="1980-1999">Anni 80 e 90</option><option value="2000-9999">Dal 2000 in poi</option></select><label class="ck"><input type="checkbox" id="hide1">Nascondi le risposte</label></div>
+<div id="list"></div>
+</section>
+<section id="host" hidden>
+<p id="hnet" class="note" role="status"></p>
+<div id="hturn" class="turn" role="status" hidden></div>
+<div id="hcard" class="card big"></div>
+<div class="row" id="hact"></div>
+<div class="row sp"><label class="ck"><input type="checkbox" id="hide2">Nascondi la risposta</label><label class="ck"><input type="checkbox" id="share">Mostra l’indizio ai giocatori</label></div>
+<div id="inv"><div id="qr"></div><div><p>Inquadra il QR o apri il link e scrivi il tuo nome. Codice partita:</p><p id="hcode"></p><button id="copy">Copia il link</button></div></div>
+<h2>Giocatori</h2><ol id="hlist"></ol>
+<div class="row sp"><button data-home>Esci</button><button id="zero">Azzera i punti</button></div>
+</section>
+<section id="play" hidden>
+<p id="pclue" style="text-align:center;font-size:20px;font-weight:600;text-wrap:balance" hidden></p>
+<button id="buzz" disabled>Attendi</button>
+<p id="pmsg" role="status"></p>
+<ol id="plist"></ol>
+<div class="row sp"><button data-home>Esci</button></div>
+</section>
+</main>
+<svg id="seats" aria-hidden="true"><defs><pattern id="p" width="92" height="80" patternUnits="userSpaceOnUse"><path d="M6 80V46q0-16 16-16h48q16 0 16 16v34z" fill="#2b040d"/><path d="M8 46q0-14 14-14h48q14 0 14 14" fill="none" stroke="#a31530" stroke-width="3"/></pattern><pattern id="q" width="368" height="80" patternUnits="userSpaceOnUse"><g fill="#17060a"><circle cx="46" cy="24" r="16"/><path d="M24 80V54q0-14 22-14t22 14v26zM206 80V56q0-14 24-14t24 14v24z"/><path d="M212 40q-4-32 18-32t18 32z"/></g></pattern></defs><rect width="100%" height="80" fill="url(#q)"/><rect width="100%" height="80" fill="url(#p)" opacity=".96"/></svg>
+</div>
+<script src="mqtt.min.js"></script><script src="qrcode.js"></script>
+<script>{
+// Una carta per riga: titolo italiano | titolo originale (se diverso) | anno | attore principale | indizio
+const F=`Shining|The Shining|1980|Jack Nicholson|In inverno, il silenzio di un grande albergo può fare più paura di qualsiasi rumore.
+Inception||2010|Leonardo DiCaprio|A volte, per svegliarsi davvero, bisogna prima cadere.
+Stand by Me - Ricordo di un'estate|Stand by Me|1986|Wil Wheaton|Certi viaggi durano pochi giorni, ma restano addosso per tutta la vita.
+Harry Potter e la pietra filosofale|Harry Potter and the Philosopher's Stone|2001|Daniel Radcliffe|C'è una scuola dove le scale si muovono da sole e le lettere arrivano volando.
+Forrest Gump||1994|Tom Hanks|La vita è come una scatola: non sai mai cosa ti capita finché non la apri.
+Alla ricerca di Nemo|Finding Nemo|2003|Albert Brooks (voce)|Dimenticare tutto ogni dieci secondi può essere un dono, se devi attraversare l'oceano.
+Ricomincio da capo|Groundhog Day|1993|Bill Murray|Se domani fosse uguale a oggi, per sempre, cosa cambieresti di te?
+Matrix|The Matrix|1999|Keanu Reeves|E se il mondo che vedi fosse solo un programma che ti tiene addormentato?
+It||2017|Bill Skarsgård|Da bambini, la paura ha un volto. Da grandi, torna a cercarti.
+Interstellar||2014|Matthew McConaughey|Il tempo non scorre uguale per tutti: per qualcuno sono ore, per altri sono anni di vita persa.
+Le ali della libertà|The Shawshank Redemption|1994|Tim Robbins|La speranza può scavare un muro, se le dai vent'anni e un martelletto.
+Il padrino|The Godfather|1972|Marlon Brando|Certe offerte non si rifiutano, soprattutto il giorno del matrimonio di tua figlia.
+Il cavaliere oscuro|The Dark Knight|2008|Christian Bale|C'è chi non vuole soldi né potere: vuole solo vedere bruciare la città. E sorride.
+Schindler's List - La lista di Schindler|Schindler's List|1993|Liam Neeson|In un mondo in bianco e nero, un cappottino rosso può cambiare la coscienza di un uomo.
+La parola ai giurati|12 Angry Men|1957|Henry Fonda|Basta un solo dubbio, in una stanza troppo calda, per salvare una vita.
+Pulp Fiction||1994|John Travolta|Una valigetta che brilla, un ballo a piedi scalzi e una lezione sui nomi degli hamburger.
+Il Signore degli Anelli - La Compagnia dell'Anello|The Lord of the Rings: The Fellowship of the Ring|2001|Elijah Wood|Anche la persona più piccola può portare il peso più grande, purché non lo metta al dito.
+Il buono, il brutto, il cattivo||1966|Clint Eastwood|Tre uomini, un cimitero e un segreto diviso a metà. Il silenzio dura più degli spari.
+Fight Club||1999|Brad Pitt|Di certe cose non si parla. È la prima regola. Ed è anche la seconda.
+Guerre stellari|Star Wars|1977|Mark Hamill|Un ragazzo di campagna guarda due soli tramontare e sogna di andarsene.
+Qualcuno volò sul nido del cuculo|One Flew Over the Cuckoo's Nest|1975|Jack Nicholson|A volte il più sano di tutti è quello che si è finto pazzo.
+Quei bravi ragazzi|Goodfellas|1990|Ray Liotta|Da piccolo aveva un sogno preciso: non l'astronauta, non il presidente, ma il gangster.
+Il silenzio degli innocenti|The Silence of the Lambs|1991|Jodie Foster|Per trovare un mostro, devi raccontare i tuoi ricordi a un altro mostro, molto più educato.
+Il miglio verde|The Green Mile|1999|Tom Hanks|Un gigante che teme il buio porta su di sé il dolore degli altri, in fondo a un corridoio.
+La città incantata|Sen to Chihiro no kamikakushi|2001|Rumi Hiiragi (voce)|Se ti rubano il nome, dimentichi la strada di casa. E intanto c'è da lavorare alle terme.
+Seven|Se7en|1995|Brad Pitt|Piove sempre, i peccati sono contati e nessuno vorrebbe aprire quel pacco.
+Salvate il soldato Ryan|Saving Private Ryan|1998|Tom Hanks|Otto uomini rischiano la vita per riportarne uno solo a sua madre.
+La vita è bella||1997|Roberto Benigni|Un padre trasforma l'orrore in un gioco a punti. Primo premio: un carro armato.
+La vita è meravigliosa|It's a Wonderful Life|1946|James Stewart|La notte di Natale, un uomo scopre come sarebbe la sua città se lui non fosse mai nato.
+City of God|Cidade de Deus|2002|Alexandre Rodrigues|Dove i bambini imparano presto a sparare, uno di loro preferisce scattare.
+Whiplash||2014|Miles Teller|Non era il mio tempo. Il talento può sanguinare sulle bacchette.
+I soliti sospetti|The Usual Suspects|1995|Kevin Spacey|Il trucco più riuscito del diavolo? Convincere il mondo di non esistere. E poi smettere di zoppicare.
+The Prestige||2006|Christian Bale|Ogni trucco ha tre atti, e l'ultimo può costarti tutto. Guarda attentamente.
+Il pianista|The Pianist|2002|Adrien Brody|In una città ridotta in macerie, la musica si suona anche senza toccare i tasti.
+Il re leone|The Lion King|1994|Matthew Broderick (voce)|Puoi scappare e vivere senza pensieri, ma tuo padre ti guarda dalle stelle.
+The Departed - Il bene e il male|The Departed|2006|Leonardo DiCaprio|Una talpa cerca una talpa. Tutti mentono, e al telefono nessuno parla.
+La finestra sul cortile|Rear Window|1954|James Stewart|Con una gamba ingessata e un teleobiettivo, i vicini diventano uno spettacolo pericoloso.
+Psyco|Psycho|1960|Anthony Perkins|Il migliore amico di un ragazzo è sua madre. Meglio non fare la doccia, lì.
+Nuovo Cinema Paradiso||1988|Philippe Noiret|Tutti i baci che ti hanno tolto da bambino possono tornare, un giorno, in una sola bobina.
+Tempi moderni|Modern Times|1936|Charlie Chaplin|A forza di stringere bulloni, un omino finisce dentro gli ingranaggi.
+Léon||1994|Jean Reno|Beve latte, cura una pianta e uccide per mestiere. Poi una bambina bussa alla porta.
+Quasi amici|Intouchables|2011|François Cluzet|Uno non può muoversi, l'altro non sa stare fermo. Si salvano a vicenda, a tutta velocità.
+Il gladiatore|Gladiator|2000|Russell Crowe|Un generale perde tutto e torna a Roma da schiavo. Le mani sfiorano ancora il grano.
+Parasite|Gisaengchung|2019|Song Kang-ho|Una famiglia sale di piano in piano, ma l'odore del seminterrato non se ne va.
+Casablanca||1942|Humphrey Bogart|Di tutti i bar del mondo, lei doveva entrare proprio nel suo.
+C'era una volta il West||1968|Charles Bronson|Un'armonica ricorda ciò che un uomo dagli occhi di ghiaccio ha dimenticato.
+Ritorno al futuro|Back to the Future|1985|Michael J. Fox|Il guaio di incontrare tua madre da giovane è che potresti piacerle.
+Apocalypse Now||1979|Martin Sheen|Più si risale il fiume, più ci si perde. E al mattino l'aria odora di napalm.
+American History X||1998|Edward Norton|L'odio si eredita come un vestito. Toglierselo può arrivare troppo tardi per un fratello.
+Alien||1979|Sigourney Weaver|Nello spazio nessuno può sentirti urlare. E a cena c'è un ospite in più.
+WALL-E|WALL·E|2008|Ben Burtt (voce)|L'ultimo rimasto a pulire la Terra si innamora di chi è venuta a cercare una piantina.
+Il grande dittatore|The Great Dictator|1940|Charlie Chaplin|Un barbiere e un tiranno hanno la stessa faccia. Uno dei due gioca con il mondo come con un palloncino.
+Viale del tramonto|Sunset Blvd.|1950|William Holden|Lei è ancora grande. È il cinema che è diventato piccolo.
+I predatori dell'arca perduta|Raiders of the Lost Ark|1981|Harrison Ford|Insegna all'università, odia i serpenti e certe casse antiche preferisce non guardarle.
+Old Boy|Oldeuboi|2003|Choi Min-sik|Quindici anni chiuso in una stanza. La domanda giusta non è perché sei entrato, ma perché sei uscito.
+Memento||2000|Guy Pearce|Se non puoi fidarti della memoria, scrivi la verità sulla pelle. Sempre che sia la verità.
+Joker||2019|Joaquin Phoenix|Pensava che la sua vita fosse una tragedia. Poi ha iniziato a ballare sulle scale.
+Il dottor Stranamore|Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb|1964|Peter Sellers|Vietato azzuffarsi nella stanza della guerra: qui si sta per finire il mondo.
+Django Unchained||2012|Jamie Foxx|La D è muta. La vendetta no.
+Le vite degli altri|Das Leben der Anderen|2006|Ulrich Mühe|Chi ascolta per mestiere, in soffitta e con le cuffie, può finire per proteggere chi doveva tradire.
+Coco||2017|Anthony Gonzalez (voce)|Si muore davvero solo quando nessuno ti ricorda più. Per fortuna c'è una canzone.
+Braveheart - Cuore impavido|Braveheart|1995|Mel Gibson|Possono togliervi la vita, ma non un'altra cosa. Lo grida un uomo con la faccia dipinta di blu.
+Avengers: Endgame||2019|Robert Downey Jr.|Metà dell'universo è sparita con un gesto. Per riportarla indietro ne serve un altro, e costa caro.
+American Beauty||1999|Kevin Spacey|C'è bellezza anche in un sacchetto di plastica che danza nel vento, dietro le siepi perfette.
+Amadeus||1984|F. Murray Abraham|Che tortura capire il genio meglio di tutti, e non averne nemmeno un po'.
+La donna che visse due volte|Vertigo|1958|James Stewart|Chi ha paura delle altezze non dovrebbe innamorarsi di un fantasma. Tanto meno rifarlo.
+Up||2009|Edward Asner (voce)|Una promessa d'amore può pesare quanto una casa. Per sollevarla bastano i palloncini.
+Toy Story - Il mondo dei giocattoli|Toy Story|1995|Tom Hanks (voce)|Quando esci dalla stanza, qualcuno si rialza. E teme di essere sostituito al prossimo compleanno.
+Il buio oltre la siepe|To Kill a Mockingbird|1962|Gregory Peck|Una bambina impara il coraggio guardando suo padre perdere una causa giusta.
+La stangata|The Sting|1973|Paul Newman|La truffa migliore è quella in cui la vittima non sa nemmeno di essere stata truffata.
+Cantando sotto la pioggia|Singin' in the Rain|1952|Gene Kelly|Quando si è innamorati, l'ombrello serve solo per ballare.
+Scarface||1983|Al Pacino|Il mondo può essere tuo. Ma in cima alle scale arrivi solo, con un piccolo amico molto rumoroso.
+Le iene|Reservoir Dogs|1992|Harvey Keitel|Tutti hanno il nome di un colore, ma il rosso che si vede ovunque non è un nome.
+C'era una volta in America|Once Upon a Time in America|1984|Robert De Niro|Che hai fatto in tutti questi anni? Sono andato a letto presto.
+Intrigo internazionale|North by Northwest|1959|Cary Grant|Ti scambiano per qualcuno che non esiste, e persino un aereo agricolo ce l'ha con te.
+Il favoloso mondo di Amélie|Le fabuleux destin d'Amélie Poulain|2001|Audrey Tautou|Rompere la crosta di un dolce, far viaggiare un nano da giardino, aggiustare in segreto le vite altrui.
+Ladri di biciclette||1948|Lamberto Maggiorani|Un padre e un figlio attraversano Roma cercando due ruote. Senza, non c'è lavoro.
+Bastardi senza gloria|Inglourious Basterds|2009|Brad Pitt|Attenti a come ordinate tre bicchieri: un dito sbagliato può tradire un accento perfetto.
+Will Hunting - Genio ribelle|Good Will Hunting|1997|Matt Damon|Chi lava i pavimenti risolve l'equazione. Ma ci vuole un amico per sentirsi dire: non è colpa tua.
+Full Metal Jacket||1987|Matthew Modine|Prima ti urlano contro finché non hai più un nome. Poi ti mandano in guerra.
+Se mi lasci ti cancello|Eternal Sunshine of the Spotless Mind|2004|Jim Carrey|Puoi far sparire qualcuno dai ricordi, ma forse vi ritroverete sulla stessa spiaggia d'inverno.
+Quarto potere|Citizen Kane|1941|Orson Welles|Aveva tutto. Sul letto di morte chiese solo di uno slittino.
+Arancia meccanica|A Clockwork Orange|1971|Malcolm McDowell|Latte, bombetta e Beethoven. Poi qualcuno gli tiene gli occhi aperti per farlo diventare buono.
+2001: Odissea nello spazio|2001: A Space Odyssey|1968|Keir Dullea|Un osso lanciato in aria diventa un'astronave. E una voce gentile si rifiuta di aprire la porta.
+The Wolf of Wall Street||2013|Leonardo DiCaprio|Vendimi questa penna. Poi compra uno yacht, e affondalo.
+The Truman Show||1998|Jim Carrey|Il cielo ha una porta. E casomai non vi rivedessi: buon pomeriggio, buonasera e buonanotte.
+The Sixth Sense - Il sesto senso|The Sixth Sense|1999|Bruce Willis|Un bambino vede chi non sa di essersene andato. Qualcuno dovrebbe farsi una domanda.
+Taxi Driver||1976|Robert De Niro|Chi non dorme guida di notte. E allo specchio chiede: ma dici a me?
+A qualcuno piace caldo|Some Like It Hot|1959|Marilyn Monroe|Per sfuggire ai gangster, due musicisti si mettono i tacchi. Del resto, nessuno è perfetto.
+Shutter Island||2010|Leonardo DiCaprio|Su un'isola in tempesta manca una paziente. Forse l'indagine è la cura.
+Kill Bill: Volume 1|Kill Bill: Vol. 1|2003|Uma Thurman|Una sposa si sveglia dopo quattro anni con una lista di nomi e una tuta gialla.
+Jurassic Park||1993|Sam Neill|Quando l'acqua nel bicchiere trema, il parco è già fuori controllo.
+Via col vento|Gone with the Wind|1939|Vivien Leigh|Lui, francamente, se ne infischia. Lei ci penserà domani.
+Trappola di cristallo|Die Hard|1988|Bruce Willis|Vigilia di Natale, un grattacielo, un poliziotto. E i vetri per terra, quando sei scalzo.
+Il mago di Oz|The Wizard of Oz|1939|Judy Garland|Il mondo diventa a colori, la strada è gialla, ma nessun posto è bello come casa.
+L'esorcista|The Exorcist|1973|Ellen Burstyn|In una cameretta fa sempre più freddo, e la voce che parla non è quella della bambina.
+Rocky||1976|Sylvester Stallone|Non deve vincere: gli basta essere ancora in piedi all'ultima campana. E poi chiamare lei.
+Lo squalo|Jaws|1975|Roy Scheider|Due sole note, una spiaggia affollata e il sospetto di avere bisogno di una barca più grande.
+L'attimo fuggente|Dead Poets Society|1989|Robin Williams|Salire su un banco serve a guardare le cose da un'altra angolazione. Grazie, capitano.
+Blade Runner||1982|Harrison Ford|Ha visto cose che noi umani non potremmo immaginare. Andranno perdute, sotto la pioggia.`
+.split('\n').map(l=>{const[t,o,y,a,c]=l.split('|');return{id:o||t,t,o,y:+y,a,c}});
+// Server pubblici che fanno da ponte fra i telefoni. Si usano insieme: se uno non risponde, basta l'altro.
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const link=c=>location.href.split(/[?#]/)[0]+'?s='+c;
+const okCode=s=>{const c=String(s||'').toUpperCase().replace(/[^A-Z]/g,'');return c.length===5?c:''};
+const newCode=()=>[...crypto.getRandomValues(new Uint8Array(5))].map(n=>'BCDFGHJKLMNPQRSTVWXZ'[n%20]).join('');
+
+// Stanza: ognuno pubblica il proprio stato intero, a ogni modifica e ogni 2 secondi
+function openRoom(code){
+  const base='indovina-il-film-v1/'+code+'/',me=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>n.toString(16).padStart(2,'0')).join('');
+  const P=new Map([[me,{peer:me,sameTab:true,presence:{},updatedAt:Date.now()}]]),seq=new Map(),seen=new Map(),hs=[];
+  let snap=[...P.values()],n=0,due=0,fired=0;
+  const fire=()=>{if(!fired)fired=setTimeout(()=>{fired=0;snap=[...P.values()];for(const h of hs)h()},0)};
+  const out=()=>{due=0;const m=JSON.stringify({n:++n,p:P.get(me).presence});for(const c of cs)if(c.connected)c.publish(base+me,m)};
+  const soon=()=>{if(!due)due=setTimeout(out,25)};
+  const drop=id=>{if(id!==me&&P.delete(id)){seen.delete(id);seq.delete(id);fire()}};
+  const cs=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'film_'+me,clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:8000});
+    c.on('connect',()=>c.subscribe(base+'+',()=>{soon();fire()}));c.on('close',fire);c.on('error',()=>{});
+    c.on('message',(t,b)=>{const id=t.slice(base.length);if(id===me||!/^[0-9a-f]{16}$/.test(id)||b.length>6000)return;
+      let m;try{m=JSON.parse(b.toString())}catch{return}
+      if(!m||typeof m!=='object')return;
+      if(m.bye)return drop(id);
+      if(!m.p||typeof m.p!=='object'||!Number.isFinite(m.n)||m.n<=(seq.get(id)||0))return;
+      if(!P.has(id)){if(P.size>=60)return;soon()}
+      seq.set(id,m.n);seen.set(id,Date.now());P.set(id,{peer:id,sameTab:false,presence:m.p,updatedAt:Date.now()});fire()});
+    return c});
+  const beat=setInterval(()=>{soon();if(cs.some(c=>c.connected))for(const[id,t]of seen)if(Date.now()-t>9000)drop(id)},2000);
+  const bye=()=>{for(const c of cs)if(c.connected)c.publish(base+me,'{"bye":1}')};
+  addEventListener('pagehide',bye);
+  return{code,peers:()=>snap,connected:()=>cs.some(c=>c.connected),onPeers:h=>{hs.push(h);fire()},
+    presence:async o=>{const p={...P.get(me).presence};for(const k in o)o[k]===null?delete p[k]:p[k]=JSON.parse(JSON.stringify(o[k]));P.set(me,{peer:me,sameTab:true,presence:p,updatedAt:Date.now()});soon();fire()},
+    leave(){clearInterval(beat);clearTimeout(due);removeEventListener('pagehide',bye);hs.length=0;bye();for(const c of cs)c.end()}}}
+const $=i=>document.getElementById(i),by=Object.fromEntries(F.map(f=>[f.id,f]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d,s=localStorage)=>{try{return JSON.parse(s.getItem(k))??d}catch{return d}};
+const store=(k,v,s)=>{try{(s||localStorage).setItem(k,JSON.stringify(v))}catch{}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const face=f=>`<div class="c"><span>${esc(f.c)}</span></div><div class="r"><b>${esc(f.t)}</b>${f.o?`<span>${esc(f.o)}</span> · `:''}<i>${f.y}</i> · ${esc(f.a)}</div>`;
+const cleanName=s=>String(s??'').trim().slice(0,20)||'Senza nome';
+
+let role='',room=null,name=load('film-nome','');
+let pid=load('film-pid','');if(!pid){pid=Math.random().toString(36).slice(2,10);store('film-pid',pid)}
+$('name').value=name;
+let code=okCode(new URLSearchParams(location.search).get('s'));$('code').value=code;$('code').hidden=!!code;
+function enter(c){if(room?.code===c)return;room?.leave();room=openRoom(c);room.onPeers(tick)}
+
+function show(r){role=r;try{sessionStorage.setItem('film-ruolo',JSON.stringify(r))}catch{}
+  for(const s of['home','read','host','play'])$(s).hidden=s!==(r||'home');
+  scrollTo(0,0);
+  if(r==='host')hostStart();if(r==='play')playStart();
+  if(!r||r==='read'){room?.leave();room=null;since=0;hid=''}}
+
+// ---- carte da leggere
+function list(){const[a,b]=$('era').value.split('-').map(Number);$('list').innerHTML=F.filter(f=>f.y>=a&&f.y<=b).map(f=>`<article class="card">${face(f)}</article>`).join('')}
+$('era').onchange=list;list();
+$('hide1').onchange=e=>$('list').classList.toggle('nores',e.target.checked);
+
+// ---- stanza: la presenza di ognuno è visibile a tutti
+const peers=()=>room?room.peers():[];
+const hostPeer=()=>peers().filter(p=>p.presence.role==='host'&&p.presence.st).sort((a,b)=>a.presence.since-b.presence.since||(a.peer<b.peer?-1:1))[0];
+function players(){const m=new Map();for(const p of peers()){const q=p.presence;if(q.role==='p'&&typeof q.pid==='string'&&/^[a-z0-9]{1,12}$/.test(q.pid)){const o=m.get(q.pid);if(!o||p.updatedAt>o.p.updatedAt)m.set(q.pid,{p,name:cleanName(q.name),b:q.b})}}return m}
+const send=o=>room?.presence(o).catch(()=>{});
+
+// ---- conduttore: decide l'ordine con l'orologio del proprio dispositivo
+// ph: lobby | open (buzzer attivi) | turn (qualcuno risponde) | done
+let H=load('film-partita',null);
+if(!H||!Array.isArray(H.q)||!H.q.every(i=>by[i]))H={q:[],i:-1,ph:'lobby',n:0,ord:[],out:[],sc:{},nm:{},share:false};
+if(!okCode(H.code))H.code=newCode();
+let timer=0,pong={},since=0;
+const card=()=>by[H.q[H.i]];
+function hostStart(){enter(H.code);$('hcode').textContent=H.code;const q=qrcode(0,'M');q.addData(link(H.code));q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:4,scalable:true});
+  since=since||Date.now();$('share').checked=H.share;pub()}
+function pub(){store('film-partita',H);
+  const f=card(),st={ph:H.ph,n:H.n,ord:H.ord.slice(0,8),out:H.out,sc:H.sc};
+  if(f&&H.share&&H.ph!=='lobby')st.c=f.c;
+  if(f&&H.ph==='done')st.t=`${f.t} (${f.y})`;
+  send({role:'host',since,st,pong});drawHost()}
+const nameOf=i=>players().get(i)?.name||H.nm[i]||'Giocatore';
+const first=()=>H.ord.find(o=>!H.out.includes(o[0]));
+function collect(){ // chiamata a ogni cambiamento della stanza
+  const now=Date.now(),P=players();let ch=false;
+  for(const p of peers()){const g=p.presence.role==='p'&&p.presence.ping;if(Number.isFinite(g)&&pong[p.peer]?.[0]!==g){pong[p.peer]=[g,now];ch=true}}
+  const live=new Set(peers().map(p=>p.peer));for(const k in pong)if(!live.has(k))delete pong[k];
+  for(const[i,x]of P){if(H.nm[i]!==x.name){H.nm[i]=x.name;ch=true}if(!(i in H.sc)){H.sc[i]=0;ch=true}
+    const b=x.b;
+    if((H.ph==='open'||H.ph==='turn')&&Array.isArray(b)&&b[0]===H.n&&!H.ord.some(o=>o[0]===i)){
+      const t=Number.isFinite(b[1])?Math.min(now,Math.max(H.n,b[1])):now;
+      const lead=H.ph==='turn'&&first();
+      H.ord.push([i,t]);H.ord.sort((a,b)=>a[1]-b[1]);
+      if(lead)H.ord=[...H.ord.filter(o=>H.out.includes(o[0])),lead,...H.ord.filter(o=>o!==lead&&!H.out.includes(o[0]))];
+      ch=true}}
+  if(H.ph==='open'&&first()&&!timer)timer=setTimeout(()=>{timer=0;if(H.ph==='open'&&first()){H.ph='turn';pub()}},400);
+  if(ch)pub();else drawHost()}
+function next(){if(H.i>=H.q.length-1){H.q=shuffle(F.map(f=>f.id));H.i=-1}
+  clearTimeout(timer);timer=0;H.i++;H.ph='open';H.n=Date.now();H.ord=[];H.out=[];pub()}
+function right(){const f=first();if(!f)return;H.sc[f[0]]=(H.sc[f[0]]||0)+1;H.ph='done';pub()}
+function wrong(){const f=first();if(!f)return;H.out.push(f[0]);
+  const all=[...players().keys()];H.ph=first()?'turn':all.length&&all.every(i=>H.out.includes(i))?'done':'open';pub()}
+let hsig='';
+function drawHost(){if(role!=='host')return;
+  const f=card(),P=players(),L=first(),other=hostPeer(),dup=other&&!other.sameTab;
+  $('hnet').textContent=!room?'Collegamento in corso…':!room.connected()?'Collegamento in corso… Controlla di avere internet.':dup?'C’è già un altro conduttore collegato: i buzzer seguono il primo arrivato.':H.ph==='open'?'Buzzer attivi: leggi l’indizio ad alta voce.':'';
+  $('hnet').hidden=!$('hnet').textContent;
+  const T=$('hturn');T.hidden=H.ph!=='turn'||!L;
+  if(!T.hidden){const rest=H.ord.filter(o=>o!==L&&!H.out.includes(o[0]));
+    T.innerHTML=`Risponde ${esc(nameOf(L[0]))}<small>${rest.length?'Poi '+rest.slice(0,4).map(o=>`${esc(nameOf(o[0]))} (+${Math.max(0,(o[1]-L[1])/1000).toFixed(2).replace('.',',')} s)`).join(', '):'Dopo '+((L[1]-H.n)/1000).toFixed(1).replace('.',',')+' secondi'}</small>`}
+  const ids=[...new Set([...P.keys(),...Object.keys(H.sc).filter(i=>H.sc[i])])].sort((a,b)=>(H.sc[b]||0)-(H.sc[a]||0)||nameOf(a).localeCompare(nameOf(b)));
+  const sig=JSON.stringify([H.ph,H.i,H.n,ids.map(i=>[i,H.sc[i],nameOf(i),P.has(i),H.out.includes(i)])]);if(sig===hsig)return;hsig=sig;
+  $('hcard').innerHTML=f&&H.ph!=='lobby'?face(f):'<div class="c"><span>Quando i giocatori compaiono qui sotto, pesca la prima carta.</span></div>';
+  $('hact').innerHTML=(H.ph==='turn'?'<button data-a="wrong">Sbagliata</button><button data-a="right" class="go">Giusta, un punto</button>':
+    H.ph==='open'?'<button data-a="skip">Nessuno la sa</button>':`<button data-a="next" class="go">${H.ph==='lobby'?'Inizia la partita':'Prossima carta'}</button>`);
+  $('hlist').innerHTML=ids.map(i=>`<li class="${P.has(i)&&!H.out.includes(i)?'':'off'}"><span>${esc(nameOf(i))}${P.has(i)?H.out.includes(i)&&H.ph!=='done'?' · ha sbagliato':'':' · scollegato'}</span><button data-s="-1" data-i="${esc(i)}" aria-label="Togli un punto">−</button><b>${H.sc[i]||0}</b><button data-s="1" data-i="${esc(i)}" aria-label="Aggiungi un punto">+</button></li>`).join('')||'<li><span>Ancora nessuno.</span></li>'}
+$('hact').onclick=e=>{const a=e.target.dataset.a;if(a==='next')next();if(a==='right')right();if(a==='wrong')wrong();if(a==='skip'){H.ph='done';pub()}};
+$('hlist').onclick=e=>{const d=e.target.dataset;if(d.s){H.sc[d.i]=Math.max(0,(H.sc[d.i]||0)+ +d.s);pub()}};
+$('hide2').onchange=e=>$('hcard').classList.toggle('nores',e.target.checked);
+$('share').onchange=e=>{H.share=e.target.checked;pub()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link(H.code));$('copy').textContent='Link copiato'}catch{$('copy').textContent=link(H.code)}};
+$('zero').onclick=()=>{const z=$('zero');if(z.dataset.ok){H.sc={};hsig='';delete z.dataset.ok;z.textContent='Azzera i punti';collect();pub()}else{z.dataset.ok=1;z.textContent='Tocca ancora per azzerare';setTimeout(()=>{delete z.dataset.ok;z.textContent='Azzera i punti'},3000)}};
+
+// ---- giocatore: stima l'orologio del conduttore, poi firma il tocco con quell'ora
+let off=null,rtt=1e9,ping=0,sent=0,tries=0,hid='',mine=null,lastN=0;
+function playStart(){enter(code);send({role:'p',pid,name,b:mine});drawPlay();ask();navigator.wakeLock?.request('screen').catch(()=>{})}
+function ask(){if(role!=='play'||!hostPeer())return;ping=(ping+1)%1e6;sent=Date.now();send({ping})}
+function sync(){const h=hostPeer();if(!h)return;
+  if(h.peer!==hid){hid=h.peer;off=null;rtt=1e9;tries=0;ask();return}
+  const st=h.presence.st;if(st.n!==lastN){lastN=st.n;if(tries>=6)ask()}
+  const me=peers().find(p=>p.sameTab),a=me&&h.presence.pong?.[me.peer];
+  if(sent&&Array.isArray(a)&&a[0]===ping&&Number.isFinite(a[1])){const now=Date.now(),r=now-sent;if(r<=rtt*1.2){off=a[1]-(sent+now)/2;rtt=Math.min(rtt,r)}sent=0;if(++tries<6)setTimeout(ask,250)}}
+setInterval(()=>{if(role==='play'&&sent&&Date.now()-sent>3000)ask()},1500);
+function buzz(){const st=hostPeer()?.presence.st;if($('buzz').disabled||!st||mine?.[0]===st.n)return;
+  mine=[st.n,off===null?null:Date.now()+off];send({b:mine});try{navigator.vibrate?.(60)}catch{}drawPlay()}
+$('buzz').onpointerdown=e=>{if(e.button===0)buzz()};$('buzz').onclick=buzz;
+function drawPlay(){if(role!=='play')return;
+  const h=hostPeer(),st=h?.presence.st,P=players(),B=$('buzz');let l='Attendi',m='',on=false,me=false;
+  const nm=i=>P.get(i)?.name||'Un altro';
+  if(!room)m='Collegamento in corso…';else if(!room.connected())m='Collegamento in corso… Controlla di avere internet.';
+  else if(!st)m=`Ciao ${name}! Aspettiamo chi conduce.`;
+  else{const out=Array.isArray(st.out)?st.out:[],ord=Array.isArray(st.ord)?st.ord:[],L=ord.find(o=>!out.includes(o[0])),pressed=mine?.[0]===st.n;
+    if(st.ph==='lobby')m=`Ciao ${name}! La partita sta per iniziare.`;
+    else if(st.ph==='done'){l='Stop';m=st.t?`Era ${st.t}.`:''}
+    else if(out.includes(pid)){l='Fuori';m='Risposta sbagliata: rientri alla prossima carta.'}
+    else if(st.ph==='turn'&&L){if(L[0]===pid){l='Tocca a te!';me=true;m='Sei il primo: dai la tua risposta.'}
+      else{l=nm(L[0]);const k=ord.filter(o=>!out.includes(o[0])).findIndex(o=>o[0]===pid);on=!pressed;m=pressed?(k>0?`Risponde ${l}. Tu sei in coda, posizione ${k+1}.`:`Risponde ${l}.`):`Risponde ${l}. Premi per metterti in coda.`}}
+    else if(pressed){l='Premuto';m='Vediamo chi è stato il primo…'}
+    else{l='Buzz!';on=true;m='Premi appena sai il film.'}}
+  B.disabled=!on;B.classList.toggle('me',me);B.classList.toggle('long',l.length>9);B.textContent=l;if($('pmsg').textContent!==m)$('pmsg').textContent=m;
+  $('pclue').hidden=typeof st?.c!=='string';$('pclue').textContent=st?.c||'';
+  const sc=st?.sc||{};
+  $('plist').innerHTML=st?[...P].sort((a,b)=>(+sc[b[0]]||0)-(+sc[a[0]]||0)).map(([i,x])=>`<li><span>${esc(x.name)}${i===pid?' (tu)':''}</span><b>${+sc[i]||0}</b></li>`).join(''):''}
+
+$('join').onsubmit=e=>{e.preventDefault();name=$('name').value.trim();if(!name){$('name').focus();return}code=okCode($('code').value);if(!code){$('code').hidden=false;$('code').setCustomValidity('Scrivi il codice di 5 lettere che vedi sullo schermo di chi conduce.');$('code').reportValidity();return}store('film-nome',name);store('film-codice',code,sessionStorage);show('play')};
+$('code').oninput=()=>$('code').setCustomValidity('');
+$('tohost').onclick=()=>show('host');$('toread').onclick=()=>show('read');
+for(const b of document.querySelectorAll('[data-home]'))b.onclick=()=>show('');
+
+const tick=()=>{if(role==='host')collect();if(role==='play'){sync();drawPlay()}};
+{const r=load('film-ruolo','',sessionStorage);code=code||okCode(load('film-codice','',sessionStorage));
+if(r==='read'||r==='host'||(r==='play'&&name&&code))show(r)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+}</script></body></html>
