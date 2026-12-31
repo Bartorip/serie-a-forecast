@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indovina il film</title>
-<meta name="description" content="Gioco di gruppo: ascolta l’indizio, premi il buzzer per primo e indovina il film.">
+<meta name="description" content="Gioco di gruppo: leggi l’indizio, premi il buzzer per primo e indovina il film.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Limelight&display=swap">
 <style>
@@ -46,11 +46,15 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 li{display:flex;gap:10px;align-items:center;min-height:48px;padding:0 6px 0 14px;background:#2b040d99}
 li span{flex:1;overflow-wrap:anywhere}li b{font-size:22px;min-width:28px;text-align:center}li button{padding:0;width:44px;min-height:44px;border:0}
 li.off span{opacity:.6}
-#buzz{align-self:center;width:min(74vw,330px);aspect-ratio:1;border-radius:50%;border:14px solid #17060a;font:400 clamp(34px,10vw,46px)/1.1 Limelight,Georgia,serif;padding:12px;margin:8px 0;color:#06302c;background:radial-gradient(circle at 38% 26%,#e3fffb,#6ff0e0 38%,#1fae9f);box-shadow:0 14px 0 #0d0305,0 0 60px #6ff0e077;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere}
+.hints{margin:0;display:grid;gap:2px}
+.hints div{display:flex;gap:12px;justify-content:space-between;background:#2b040d99;padding:7px 14px;color:#e7b9c3}
+.hints dd{margin:0;text-align:right;font-weight:800;overflow-wrap:anywhere}.hints .on{background:#6ff0e0;color:#06302c}
+#play .c{font-size:19px;padding:14px;min-height:112px}#play .card{border-width:7px}
+#buzz{align-self:center;width:clamp(190px,min(62vw,34vh),330px);aspect-ratio:1;border-radius:50%;border:14px solid #17060a;font:400 clamp(30px,8vw,46px)/1.1 Limelight,Georgia,serif;padding:12px;margin:8px 0;color:#06302c;background:radial-gradient(circle at 38% 26%,#e3fffb,#6ff0e0 38%,#1fae9f);box-shadow:0 14px 0 #0d0305,0 0 60px #6ff0e077;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere}
 #buzz:active:not(:disabled){transform:translateY(9px);box-shadow:0 5px 0 #0d0305}
 #buzz:disabled{opacity:1;color:#f3cdd5;background:radial-gradient(circle at 38% 26%,#a14457,#6b1a2c 50%,#43101c);box-shadow:0 14px 0 #0d0305}
 #buzz.me{color:#4a0716;background:radial-gradient(circle at 38% 26%,#fff,#ffe9ee 45%,#f5a9b8)}
-#buzz.long{font-size:28px}
+#buzz.long{font-size:25px}
 #pmsg{text-align:center;font-size:18px;font-weight:600;min-height:54px}
 .home{gap:14px}
 #code{text-transform:uppercase;flex:0 1 130px}#code::placeholder{text-transform:none}
@@ -62,8 +66,8 @@ li.off span{opacity:.6}
 <main>
 <h1>Indovina il film</h1>
 <section id="home" class="home">
-<form id="join"><h2>Gioca con il buzzer</h2><p>Ascolta l’indizio e premi per primo: chi è il più veloce risponde.</p><div class="row"><input type="text" id="name" maxlength="20" autocomplete="nickname" aria-label="Il tuo nome" placeholder="Il tuo nome"><input type="text" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Codice partita" placeholder="Codice"><button class="go">Entra in gioco</button></div></form>
-<div><h2>Conduci la partita</h2><p>Leggi le carte ad alta voce, vedi chi ha premuto per primo e assegna i punti.</p><div class="row"><button id="tohost">Conduci</button></div></div>
+<form id="join"><h2>Gioca con il buzzer</h2><p>Leggi l’indizio e premi per primo: chi è il più veloce risponde.</p><div class="row"><input type="text" id="name" maxlength="20" autocomplete="nickname" aria-label="Il tuo nome" placeholder="Il tuo nome"><input type="text" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Codice partita" placeholder="Codice"><button class="go">Entra in gioco</button></div></form>
+<div><h2>Conduci la partita</h2><p>Peschi le carte, dai gli aiuti, vedi chi ha premuto per primo e assegni i punti.</p><div class="row"><button id="tohost">Conduci</button></div></div>
 <div><h2>Leggi le carte</h2><p>Tutte le 100 carte, con indizio e risposta. Funziona anche da solo.</p><div class="row"><button id="toread">Apri le carte</button></div></div>
 </section>
 <section id="read" hidden>
@@ -74,14 +78,16 @@ li.off span{opacity:.6}
 <p id="hnet" class="note" role="status"></p>
 <div id="hturn" class="turn" role="status" hidden></div>
 <div id="hcard" class="card big"></div>
+<dl class="hints" id="hhints" hidden></dl>
 <div class="row" id="hact"></div>
-<div class="row sp"><label class="ck"><input type="checkbox" id="hide2">Nascondi la risposta</label><label class="ck"><input type="checkbox" id="share">Mostra l’indizio ai giocatori</label></div>
+<div class="row sp"><label class="ck"><input type="checkbox" id="hide2">Nascondi la risposta</label></div>
 <div id="inv"><div id="qr"></div><div><p>Inquadra il QR o apri il link e scrivi il tuo nome. Codice partita:</p><p id="hcode"></p><button id="copy">Copia il link</button></div></div>
 <h2>Giocatori</h2><ol id="hlist"></ol>
 <div class="row sp"><button data-home>Esci</button><button id="zero">Azzera i punti</button></div>
 </section>
 <section id="play" hidden>
-<p id="pclue" style="text-align:center;font-size:20px;font-weight:600;text-wrap:balance" hidden></p>
+<div class="card" id="pcard" hidden><div class="c"><span id="pclue"></span></div></div>
+<dl class="hints" id="phints" hidden></dl>
 <button id="buzz" disabled>Attendi</button>
 <p id="pmsg" role="status"></p>
 <ol id="plist"></ol>
@@ -92,108 +98,108 @@ li.off span{opacity:.6}
 </div>
 <script src="mqtt.min.js"></script><script src="qrcode.js"></script>
 <script>{
-// Una carta per riga: titolo italiano | titolo originale (se diverso) | anno | attore principale | indizio
-const F=`Shining|The Shining|1980|Jack Nicholson|In inverno, il silenzio di un grande albergo può fare più paura di qualsiasi rumore.
-Inception||2010|Leonardo DiCaprio|A volte, per svegliarsi davvero, bisogna prima cadere.
-Stand by Me - Ricordo di un'estate|Stand by Me|1986|Wil Wheaton|Certi viaggi durano pochi giorni, ma restano addosso per tutta la vita.
-Harry Potter e la pietra filosofale|Harry Potter and the Philosopher's Stone|2001|Daniel Radcliffe|C'è una scuola dove le scale si muovono da sole e le lettere arrivano volando.
-Forrest Gump||1994|Tom Hanks|La vita è come una scatola: non sai mai cosa ti capita finché non la apri.
-Alla ricerca di Nemo|Finding Nemo|2003|Albert Brooks (voce)|Dimenticare tutto ogni dieci secondi può essere un dono, se devi attraversare l'oceano.
-Ricomincio da capo|Groundhog Day|1993|Bill Murray|Se domani fosse uguale a oggi, per sempre, cosa cambieresti di te?
-Matrix|The Matrix|1999|Keanu Reeves|E se il mondo che vedi fosse solo un programma che ti tiene addormentato?
-It||2017|Bill Skarsgård|Da bambini, la paura ha un volto. Da grandi, torna a cercarti.
-Interstellar||2014|Matthew McConaughey|Il tempo non scorre uguale per tutti: per qualcuno sono ore, per altri sono anni di vita persa.
-Le ali della libertà|The Shawshank Redemption|1994|Tim Robbins|La speranza può scavare un muro, se le dai vent'anni e un martelletto.
-Il padrino|The Godfather|1972|Marlon Brando|Certe offerte non si rifiutano, soprattutto il giorno del matrimonio di tua figlia.
-Il cavaliere oscuro|The Dark Knight|2008|Christian Bale|C'è chi non vuole soldi né potere: vuole solo vedere bruciare la città. E sorride.
-Schindler's List - La lista di Schindler|Schindler's List|1993|Liam Neeson|In un mondo in bianco e nero, un cappottino rosso può cambiare la coscienza di un uomo.
-La parola ai giurati|12 Angry Men|1957|Henry Fonda|Basta un solo dubbio, in una stanza troppo calda, per salvare una vita.
-Pulp Fiction||1994|John Travolta|Una valigetta che brilla, un ballo a piedi scalzi e una lezione sui nomi degli hamburger.
-Il Signore degli Anelli - La Compagnia dell'Anello|The Lord of the Rings: The Fellowship of the Ring|2001|Elijah Wood|Anche la persona più piccola può portare il peso più grande, purché non lo metta al dito.
-Il buono, il brutto, il cattivo||1966|Clint Eastwood|Tre uomini, un cimitero e un segreto diviso a metà. Il silenzio dura più degli spari.
-Fight Club||1999|Brad Pitt|Di certe cose non si parla. È la prima regola. Ed è anche la seconda.
-Guerre stellari|Star Wars|1977|Mark Hamill|Un ragazzo di campagna guarda due soli tramontare e sogna di andarsene.
-Qualcuno volò sul nido del cuculo|One Flew Over the Cuckoo's Nest|1975|Jack Nicholson|A volte il più sano di tutti è quello che si è finto pazzo.
-Quei bravi ragazzi|Goodfellas|1990|Ray Liotta|Da piccolo aveva un sogno preciso: non l'astronauta, non il presidente, ma il gangster.
-Il silenzio degli innocenti|The Silence of the Lambs|1991|Jodie Foster|Per trovare un mostro, devi raccontare i tuoi ricordi a un altro mostro, molto più educato.
-Il miglio verde|The Green Mile|1999|Tom Hanks|Un gigante che teme il buio porta su di sé il dolore degli altri, in fondo a un corridoio.
-La città incantata|Sen to Chihiro no kamikakushi|2001|Rumi Hiiragi (voce)|Se ti rubano il nome, dimentichi la strada di casa. E intanto c'è da lavorare alle terme.
-Seven|Se7en|1995|Brad Pitt|Piove sempre, i peccati sono contati e nessuno vorrebbe aprire quel pacco.
-Salvate il soldato Ryan|Saving Private Ryan|1998|Tom Hanks|Otto uomini rischiano la vita per riportarne uno solo a sua madre.
-La vita è bella||1997|Roberto Benigni|Un padre trasforma l'orrore in un gioco a punti. Primo premio: un carro armato.
-La vita è meravigliosa|It's a Wonderful Life|1946|James Stewart|La notte di Natale, un uomo scopre come sarebbe la sua città se lui non fosse mai nato.
-City of God|Cidade de Deus|2002|Alexandre Rodrigues|Dove i bambini imparano presto a sparare, uno di loro preferisce scattare.
-Whiplash||2014|Miles Teller|Non era il mio tempo. Il talento può sanguinare sulle bacchette.
-I soliti sospetti|The Usual Suspects|1995|Kevin Spacey|Il trucco più riuscito del diavolo? Convincere il mondo di non esistere. E poi smettere di zoppicare.
-The Prestige||2006|Christian Bale|Ogni trucco ha tre atti, e l'ultimo può costarti tutto. Guarda attentamente.
-Il pianista|The Pianist|2002|Adrien Brody|In una città ridotta in macerie, la musica si suona anche senza toccare i tasti.
-Il re leone|The Lion King|1994|Matthew Broderick (voce)|Puoi scappare e vivere senza pensieri, ma tuo padre ti guarda dalle stelle.
-The Departed - Il bene e il male|The Departed|2006|Leonardo DiCaprio|Una talpa cerca una talpa. Tutti mentono, e al telefono nessuno parla.
-La finestra sul cortile|Rear Window|1954|James Stewart|Con una gamba ingessata e un teleobiettivo, i vicini diventano uno spettacolo pericoloso.
-Psyco|Psycho|1960|Anthony Perkins|Il migliore amico di un ragazzo è sua madre. Meglio non fare la doccia, lì.
-Nuovo Cinema Paradiso||1988|Philippe Noiret|Tutti i baci che ti hanno tolto da bambino possono tornare, un giorno, in una sola bobina.
-Tempi moderni|Modern Times|1936|Charlie Chaplin|A forza di stringere bulloni, un omino finisce dentro gli ingranaggi.
-Léon||1994|Jean Reno|Beve latte, cura una pianta e uccide per mestiere. Poi una bambina bussa alla porta.
-Quasi amici|Intouchables|2011|François Cluzet|Uno non può muoversi, l'altro non sa stare fermo. Si salvano a vicenda, a tutta velocità.
-Il gladiatore|Gladiator|2000|Russell Crowe|Un generale perde tutto e torna a Roma da schiavo. Le mani sfiorano ancora il grano.
-Parasite|Gisaengchung|2019|Song Kang-ho|Una famiglia sale di piano in piano, ma l'odore del seminterrato non se ne va.
-Casablanca||1942|Humphrey Bogart|Di tutti i bar del mondo, lei doveva entrare proprio nel suo.
-C'era una volta il West||1968|Charles Bronson|Un'armonica ricorda ciò che un uomo dagli occhi di ghiaccio ha dimenticato.
-Ritorno al futuro|Back to the Future|1985|Michael J. Fox|Il guaio di incontrare tua madre da giovane è che potresti piacerle.
-Apocalypse Now||1979|Martin Sheen|Più si risale il fiume, più ci si perde. E al mattino l'aria odora di napalm.
-American History X||1998|Edward Norton|L'odio si eredita come un vestito. Toglierselo può arrivare troppo tardi per un fratello.
-Alien||1979|Sigourney Weaver|Nello spazio nessuno può sentirti urlare. E a cena c'è un ospite in più.
-WALL-E|WALL·E|2008|Ben Burtt (voce)|L'ultimo rimasto a pulire la Terra si innamora di chi è venuta a cercare una piantina.
-Il grande dittatore|The Great Dictator|1940|Charlie Chaplin|Un barbiere e un tiranno hanno la stessa faccia. Uno dei due gioca con il mondo come con un palloncino.
-Viale del tramonto|Sunset Blvd.|1950|William Holden|Lei è ancora grande. È il cinema che è diventato piccolo.
-I predatori dell'arca perduta|Raiders of the Lost Ark|1981|Harrison Ford|Insegna all'università, odia i serpenti e certe casse antiche preferisce non guardarle.
-Old Boy|Oldeuboi|2003|Choi Min-sik|Quindici anni chiuso in una stanza. La domanda giusta non è perché sei entrato, ma perché sei uscito.
-Memento||2000|Guy Pearce|Se non puoi fidarti della memoria, scrivi la verità sulla pelle. Sempre che sia la verità.
-Joker||2019|Joaquin Phoenix|Pensava che la sua vita fosse una tragedia. Poi ha iniziato a ballare sulle scale.
-Il dottor Stranamore|Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb|1964|Peter Sellers|Vietato azzuffarsi nella stanza della guerra: qui si sta per finire il mondo.
-Django Unchained||2012|Jamie Foxx|La D è muta. La vendetta no.
-Le vite degli altri|Das Leben der Anderen|2006|Ulrich Mühe|Chi ascolta per mestiere, in soffitta e con le cuffie, può finire per proteggere chi doveva tradire.
-Coco||2017|Anthony Gonzalez (voce)|Si muore davvero solo quando nessuno ti ricorda più. Per fortuna c'è una canzone.
-Braveheart - Cuore impavido|Braveheart|1995|Mel Gibson|Possono togliervi la vita, ma non un'altra cosa. Lo grida un uomo con la faccia dipinta di blu.
-Avengers: Endgame||2019|Robert Downey Jr.|Metà dell'universo è sparita con un gesto. Per riportarla indietro ne serve un altro, e costa caro.
-American Beauty||1999|Kevin Spacey|C'è bellezza anche in un sacchetto di plastica che danza nel vento, dietro le siepi perfette.
-Amadeus||1984|F. Murray Abraham|Che tortura capire il genio meglio di tutti, e non averne nemmeno un po'.
-La donna che visse due volte|Vertigo|1958|James Stewart|Chi ha paura delle altezze non dovrebbe innamorarsi di un fantasma. Tanto meno rifarlo.
-Up||2009|Edward Asner (voce)|Una promessa d'amore può pesare quanto una casa. Per sollevarla bastano i palloncini.
-Toy Story - Il mondo dei giocattoli|Toy Story|1995|Tom Hanks (voce)|Quando esci dalla stanza, qualcuno si rialza. E teme di essere sostituito al prossimo compleanno.
-Il buio oltre la siepe|To Kill a Mockingbird|1962|Gregory Peck|Una bambina impara il coraggio guardando suo padre perdere una causa giusta.
-La stangata|The Sting|1973|Paul Newman|La truffa migliore è quella in cui la vittima non sa nemmeno di essere stata truffata.
-Cantando sotto la pioggia|Singin' in the Rain|1952|Gene Kelly|Quando si è innamorati, l'ombrello serve solo per ballare.
-Scarface||1983|Al Pacino|Il mondo può essere tuo. Ma in cima alle scale arrivi solo, con un piccolo amico molto rumoroso.
-Le iene|Reservoir Dogs|1992|Harvey Keitel|Tutti hanno il nome di un colore, ma il rosso che si vede ovunque non è un nome.
-C'era una volta in America|Once Upon a Time in America|1984|Robert De Niro|Che hai fatto in tutti questi anni? Sono andato a letto presto.
-Intrigo internazionale|North by Northwest|1959|Cary Grant|Ti scambiano per qualcuno che non esiste, e persino un aereo agricolo ce l'ha con te.
-Il favoloso mondo di Amélie|Le fabuleux destin d'Amélie Poulain|2001|Audrey Tautou|Rompere la crosta di un dolce, far viaggiare un nano da giardino, aggiustare in segreto le vite altrui.
-Ladri di biciclette||1948|Lamberto Maggiorani|Un padre e un figlio attraversano Roma cercando due ruote. Senza, non c'è lavoro.
-Bastardi senza gloria|Inglourious Basterds|2009|Brad Pitt|Attenti a come ordinate tre bicchieri: un dito sbagliato può tradire un accento perfetto.
-Will Hunting - Genio ribelle|Good Will Hunting|1997|Matt Damon|Chi lava i pavimenti risolve l'equazione. Ma ci vuole un amico per sentirsi dire: non è colpa tua.
-Full Metal Jacket||1987|Matthew Modine|Prima ti urlano contro finché non hai più un nome. Poi ti mandano in guerra.
-Se mi lasci ti cancello|Eternal Sunshine of the Spotless Mind|2004|Jim Carrey|Puoi far sparire qualcuno dai ricordi, ma forse vi ritroverete sulla stessa spiaggia d'inverno.
-Quarto potere|Citizen Kane|1941|Orson Welles|Aveva tutto. Sul letto di morte chiese solo di uno slittino.
-Arancia meccanica|A Clockwork Orange|1971|Malcolm McDowell|Latte, bombetta e Beethoven. Poi qualcuno gli tiene gli occhi aperti per farlo diventare buono.
-2001: Odissea nello spazio|2001: A Space Odyssey|1968|Keir Dullea|Un osso lanciato in aria diventa un'astronave. E una voce gentile si rifiuta di aprire la porta.
-The Wolf of Wall Street||2013|Leonardo DiCaprio|Vendimi questa penna. Poi compra uno yacht, e affondalo.
-The Truman Show||1998|Jim Carrey|Il cielo ha una porta. E casomai non vi rivedessi: buon pomeriggio, buonasera e buonanotte.
-The Sixth Sense - Il sesto senso|The Sixth Sense|1999|Bruce Willis|Un bambino vede chi non sa di essersene andato. Qualcuno dovrebbe farsi una domanda.
-Taxi Driver||1976|Robert De Niro|Chi non dorme guida di notte. E allo specchio chiede: ma dici a me?
-A qualcuno piace caldo|Some Like It Hot|1959|Marilyn Monroe|Per sfuggire ai gangster, due musicisti si mettono i tacchi. Del resto, nessuno è perfetto.
-Shutter Island||2010|Leonardo DiCaprio|Su un'isola in tempesta manca una paziente. Forse l'indagine è la cura.
-Kill Bill: Volume 1|Kill Bill: Vol. 1|2003|Uma Thurman|Una sposa si sveglia dopo quattro anni con una lista di nomi e una tuta gialla.
-Jurassic Park||1993|Sam Neill|Quando l'acqua nel bicchiere trema, il parco è già fuori controllo.
-Via col vento|Gone with the Wind|1939|Vivien Leigh|Lui, francamente, se ne infischia. Lei ci penserà domani.
-Trappola di cristallo|Die Hard|1988|Bruce Willis|Vigilia di Natale, un grattacielo, un poliziotto. E i vetri per terra, quando sei scalzo.
-Il mago di Oz|The Wizard of Oz|1939|Judy Garland|Il mondo diventa a colori, la strada è gialla, ma nessun posto è bello come casa.
-L'esorcista|The Exorcist|1973|Ellen Burstyn|In una cameretta fa sempre più freddo, e la voce che parla non è quella della bambina.
-Rocky||1976|Sylvester Stallone|Non deve vincere: gli basta essere ancora in piedi all'ultima campana. E poi chiamare lei.
-Lo squalo|Jaws|1975|Roy Scheider|Due sole note, una spiaggia affollata e il sospetto di avere bisogno di una barca più grande.
-L'attimo fuggente|Dead Poets Society|1989|Robin Williams|Salire su un banco serve a guardare le cose da un'altra angolazione. Grazie, capitano.
-Blade Runner||1982|Harrison Ford|Ha visto cose che noi umani non potremmo immaginare. Andranno perdute, sotto la pioggia.`
-.split('\n').map(l=>{const[t,o,y,a,c]=l.split('|');return{id:o||t,t,o,y:+y,a,c}});
+// Una carta per riga: titolo italiano | titolo originale (se diverso) | anno | attore principale | indizio | genere | regista
+const F=`Shining|The Shining|1980|Jack Nicholson|In inverno, il silenzio di un grande albergo può fare più paura di qualsiasi rumore.|Horror|Stanley Kubrick
+Inception||2010|Leonardo DiCaprio|A volte, per svegliarsi davvero, bisogna prima cadere.|Fantascienza|Christopher Nolan
+Stand by Me - Ricordo di un'estate|Stand by Me|1986|Wil Wheaton|Certi viaggi durano pochi giorni, ma restano addosso per tutta la vita.|Avventura drammatica|Rob Reiner
+Harry Potter e la pietra filosofale|Harry Potter and the Philosopher's Stone|2001|Daniel Radcliffe|C'è una scuola dove le scale si muovono da sole e le lettere arrivano volando.|Fantasy|Chris Columbus
+Forrest Gump||1994|Tom Hanks|La vita è come una scatola: non sai mai cosa ti capita finché non la apri.|Commedia drammatica|Robert Zemeckis
+Alla ricerca di Nemo|Finding Nemo|2003|Albert Brooks (voce)|Dimenticare tutto ogni dieci secondi può essere un dono, se devi attraversare l'oceano.|Animazione|Andrew Stanton
+Ricomincio da capo|Groundhog Day|1993|Bill Murray|Se domani fosse uguale a oggi, per sempre, cosa cambieresti di te?|Commedia fantastica|Harold Ramis
+Matrix|The Matrix|1999|Keanu Reeves|E se il mondo che vedi fosse solo un programma che ti tiene addormentato?|Fantascienza|Lana e Lilly Wachowski
+It||2017|Bill Skarsgård|Da bambini, la paura ha un volto. Da grandi, torna a cercarti.|Horror|Andy Muschietti
+Interstellar||2014|Matthew McConaughey|Il tempo non scorre uguale per tutti: per qualcuno sono ore, per altri sono anni di vita persa.|Fantascienza|Christopher Nolan
+Le ali della libertà|The Shawshank Redemption|1994|Tim Robbins|La speranza può scavare un muro, se le dai vent'anni e un martelletto.|Drammatico|Frank Darabont
+Il padrino|The Godfather|1972|Marlon Brando|Certe offerte non si rifiutano, soprattutto il giorno del matrimonio di tua figlia.|Gangster|Francis Ford Coppola
+Il cavaliere oscuro|The Dark Knight|2008|Christian Bale|C'è chi non vuole soldi né potere: vuole solo vedere bruciare la città. E sorride.|Supereroi|Christopher Nolan
+Schindler's List - La lista di Schindler|Schindler's List|1993|Liam Neeson|In un mondo in bianco e nero, un cappottino rosso può cambiare la coscienza di un uomo.|Storico|Steven Spielberg
+La parola ai giurati|12 Angry Men|1957|Henry Fonda|Basta un solo dubbio, in una stanza troppo calda, per salvare una vita.|Giudiziario|Sidney Lumet
+Pulp Fiction||1994|John Travolta|Una valigetta che brilla, un ballo a piedi scalzi e una lezione sui nomi degli hamburger.|Gangster|Quentin Tarantino
+Il Signore degli Anelli - La Compagnia dell'Anello|The Lord of the Rings: The Fellowship of the Ring|2001|Elijah Wood|Anche la persona più piccola può portare il peso più grande, purché non lo metta al dito.|Fantasy|Peter Jackson
+Il buono, il brutto, il cattivo||1966|Clint Eastwood|Tre uomini, un cimitero e un segreto diviso a metà. Il silenzio dura più degli spari.|Western|Sergio Leone
+Fight Club||1999|Brad Pitt|Di certe cose non si parla. È la prima regola. Ed è anche la seconda.|Thriller psicologico|David Fincher
+Guerre stellari|Star Wars|1977|Mark Hamill|Un ragazzo di campagna guarda due soli tramontare e sogna di andarsene.|Fantascienza|George Lucas
+Qualcuno volò sul nido del cuculo|One Flew Over the Cuckoo's Nest|1975|Jack Nicholson|A volte il più sano di tutti è quello che si è finto pazzo.|Drammatico|Miloš Forman
+Quei bravi ragazzi|Goodfellas|1990|Ray Liotta|Da piccolo aveva un sogno preciso: non l'astronauta, non il presidente, ma il gangster.|Gangster|Martin Scorsese
+Il silenzio degli innocenti|The Silence of the Lambs|1991|Jodie Foster|Per trovare un mostro, devi raccontare i tuoi ricordi a un altro mostro, molto più educato.|Thriller|Jonathan Demme
+Il miglio verde|The Green Mile|1999|Tom Hanks|Un gigante che teme il buio porta su di sé il dolore degli altri, in fondo a un corridoio.|Drammatico fantastico|Frank Darabont
+La città incantata|Sen to Chihiro no kamikakushi|2001|Rumi Hiiragi (voce)|Se ti rubano il nome, dimentichi la strada di casa. E intanto c'è da lavorare alle terme.|Animazione|Hayao Miyazaki
+Seven|Se7en|1995|Brad Pitt|Piove sempre, i peccati sono contati e nessuno vorrebbe aprire quel pacco.|Thriller|David Fincher
+Salvate il soldato Ryan|Saving Private Ryan|1998|Tom Hanks|Otto uomini rischiano la vita per riportarne uno solo a sua madre.|Guerra|Steven Spielberg
+La vita è bella||1997|Roberto Benigni|Un padre trasforma l'orrore in un gioco a punti. Primo premio: un carro armato.|Commedia drammatica|Roberto Benigni
+La vita è meravigliosa|It's a Wonderful Life|1946|James Stewart|La notte di Natale, un uomo scopre come sarebbe la sua città se lui non fosse mai nato.|Commedia fantastica|Frank Capra
+City of God|Cidade de Deus|2002|Alexandre Rodrigues|Dove i bambini imparano presto a sparare, uno di loro preferisce scattare.|Drammatico|Fernando Meirelles
+Whiplash||2014|Miles Teller|Non era il mio tempo. Il talento può sanguinare sulle bacchette.|Drammatico musicale|Damien Chazelle
+I soliti sospetti|The Usual Suspects|1995|Kevin Spacey|Il trucco più riuscito del diavolo? Convincere il mondo di non esistere. E poi smettere di zoppicare.|Giallo|Bryan Singer
+The Prestige||2006|Christian Bale|Ogni trucco ha tre atti, e l'ultimo può costarti tutto. Guarda attentamente.|Thriller|Christopher Nolan
+Il pianista|The Pianist|2002|Adrien Brody|In una città ridotta in macerie, la musica si suona anche senza toccare i tasti.|Storico|Roman Polanski
+Il re leone|The Lion King|1994|Matthew Broderick (voce)|Puoi scappare e vivere senza pensieri, ma tuo padre ti guarda dalle stelle.|Animazione|Roger Allers e Rob Minkoff
+The Departed - Il bene e il male|The Departed|2006|Leonardo DiCaprio|Una talpa cerca una talpa. Tutti mentono, e al telefono nessuno parla.|Poliziesco|Martin Scorsese
+La finestra sul cortile|Rear Window|1954|James Stewart|Con una gamba ingessata e un teleobiettivo, i vicini diventano uno spettacolo pericoloso.|Thriller|Alfred Hitchcock
+Psyco|Psycho|1960|Anthony Perkins|Il migliore amico di un ragazzo è sua madre. Meglio non fare la doccia, lì.|Horror|Alfred Hitchcock
+Nuovo Cinema Paradiso||1988|Philippe Noiret|Tutti i baci che ti hanno tolto da bambino possono tornare, un giorno, in una sola bobina.|Drammatico|Giuseppe Tornatore
+Tempi moderni|Modern Times|1936|Charlie Chaplin|A forza di stringere bulloni, un omino finisce dentro gli ingranaggi.|Commedia|Charlie Chaplin
+Léon||1994|Jean Reno|Beve latte, cura una pianta e uccide per mestiere. Poi una bambina bussa alla porta.|Azione drammatica|Luc Besson
+Quasi amici|Intouchables|2011|François Cluzet|Uno non può muoversi, l'altro non sa stare fermo. Si salvano a vicenda, a tutta velocità.|Commedia|Olivier Nakache ed Éric Toledano
+Il gladiatore|Gladiator|2000|Russell Crowe|Un generale perde tutto e torna a Roma da schiavo. Le mani sfiorano ancora il grano.|Storico|Ridley Scott
+Parasite|Gisaengchung|2019|Song Kang-ho|Una famiglia sale di piano in piano, ma l'odore del seminterrato non se ne va.|Thriller|Bong Joon-ho
+Casablanca||1942|Humphrey Bogart|Di tutti i bar del mondo, lei doveva entrare proprio nel suo.|Sentimentale|Michael Curtiz
+C'era una volta il West||1968|Charles Bronson|Un'armonica ricorda ciò che un uomo dagli occhi di ghiaccio ha dimenticato.|Western|Sergio Leone
+Ritorno al futuro|Back to the Future|1985|Michael J. Fox|Il guaio di incontrare tua madre da giovane è che potresti piacerle.|Commedia di fantascienza|Robert Zemeckis
+Apocalypse Now||1979|Martin Sheen|Più si risale il fiume, più ci si perde. E al mattino l'aria odora di napalm.|Guerra|Francis Ford Coppola
+American History X||1998|Edward Norton|L'odio si eredita come un vestito. Toglierselo può arrivare troppo tardi per un fratello.|Drammatico|Tony Kaye
+Alien||1979|Sigourney Weaver|Nello spazio nessuno può sentirti urlare. E a cena c'è un ospite in più.|Fantascienza horror|Ridley Scott
+WALL-E|WALL·E|2008|Ben Burtt (voce)|L'ultimo rimasto a pulire la Terra si innamora di chi è venuta a cercare una piantina.|Animazione|Andrew Stanton
+Il grande dittatore|The Great Dictator|1940|Charlie Chaplin|Un barbiere e un tiranno hanno la stessa faccia. Uno dei due gioca con il mondo come con un palloncino.|Commedia satirica|Charlie Chaplin
+Viale del tramonto|Sunset Blvd.|1950|William Holden|Lei è ancora grande. È il cinema che è diventato piccolo.|Drammatico|Billy Wilder
+I predatori dell'arca perduta|Raiders of the Lost Ark|1981|Harrison Ford|Insegna all'università, odia i serpenti e certe casse antiche preferisce non guardarle.|Avventura|Steven Spielberg
+Old Boy|Oldeuboi|2003|Choi Min-sik|Quindici anni chiuso in una stanza. La domanda giusta non è perché sei entrato, ma perché sei uscito.|Thriller|Park Chan-wook
+Memento||2000|Guy Pearce|Se non puoi fidarti della memoria, scrivi la verità sulla pelle. Sempre che sia la verità.|Thriller|Christopher Nolan
+Joker||2019|Joaquin Phoenix|Pensava che la sua vita fosse una tragedia. Poi ha iniziato a ballare sulle scale.|Drammatico|Todd Phillips
+Il dottor Stranamore|Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb|1964|Peter Sellers|Vietato azzuffarsi nella stanza della guerra: qui si sta per finire il mondo.|Commedia satirica|Stanley Kubrick
+Django Unchained||2012|Jamie Foxx|La D è muta. La vendetta no.|Western|Quentin Tarantino
+Le vite degli altri|Das Leben der Anderen|2006|Ulrich Mühe|Chi ascolta per mestiere, in soffitta e con le cuffie, può finire per proteggere chi doveva tradire.|Drammatico|Florian Henckel von Donnersmarck
+Coco||2017|Anthony Gonzalez (voce)|Si muore davvero solo quando nessuno ti ricorda più. Per fortuna c'è una canzone.|Animazione|Lee Unkrich
+Braveheart - Cuore impavido|Braveheart|1995|Mel Gibson|Possono togliervi la vita, ma non un'altra cosa. Lo grida un uomo con la faccia dipinta di blu.|Storico|Mel Gibson
+Avengers: Endgame||2019|Robert Downey Jr.|Metà dell'universo è sparita con un gesto. Per riportarla indietro ne serve un altro, e costa caro.|Supereroi|Anthony e Joe Russo
+American Beauty||1999|Kevin Spacey|C'è bellezza anche in un sacchetto di plastica che danza nel vento, dietro le siepi perfette.|Drammatico|Sam Mendes
+Amadeus||1984|F. Murray Abraham|Che tortura capire il genio meglio di tutti, e non averne nemmeno un po'.|Biografico|Miloš Forman
+La donna che visse due volte|Vertigo|1958|James Stewart|Chi ha paura delle altezze non dovrebbe innamorarsi di un fantasma. Tanto meno rifarlo.|Thriller|Alfred Hitchcock
+Up||2009|Edward Asner (voce)|Una promessa d'amore può pesare quanto una casa. Per sollevarla bastano i palloncini.|Animazione|Pete Docter
+Toy Story - Il mondo dei giocattoli|Toy Story|1995|Tom Hanks (voce)|Quando esci dalla stanza, qualcuno si rialza. E teme di essere sostituito al prossimo compleanno.|Animazione|John Lasseter
+Il buio oltre la siepe|To Kill a Mockingbird|1962|Gregory Peck|Una bambina impara il coraggio guardando suo padre perdere una causa giusta.|Drammatico|Robert Mulligan
+La stangata|The Sting|1973|Paul Newman|La truffa migliore è quella in cui la vittima non sa nemmeno di essere stata truffata.|Commedia|George Roy Hill
+Cantando sotto la pioggia|Singin' in the Rain|1952|Gene Kelly|Quando si è innamorati, l'ombrello serve solo per ballare.|Musical|Stanley Donen e Gene Kelly
+Scarface||1983|Al Pacino|Il mondo può essere tuo. Ma in cima alle scale arrivi solo, con un piccolo amico molto rumoroso.|Gangster|Brian De Palma
+Le iene|Reservoir Dogs|1992|Harvey Keitel|Tutti hanno il nome di un colore, ma il rosso che si vede ovunque non è un nome.|Poliziesco|Quentin Tarantino
+C'era una volta in America|Once Upon a Time in America|1984|Robert De Niro|Che hai fatto in tutti questi anni? Sono andato a letto presto.|Gangster|Sergio Leone
+Intrigo internazionale|North by Northwest|1959|Cary Grant|Ti scambiano per qualcuno che non esiste, e persino un aereo agricolo ce l'ha con te.|Thriller|Alfred Hitchcock
+Il favoloso mondo di Amélie|Le fabuleux destin d'Amélie Poulain|2001|Audrey Tautou|Rompere la crosta di un dolce, far viaggiare un nano da giardino, aggiustare in segreto le vite altrui.|Commedia sentimentale|Jean-Pierre Jeunet
+Ladri di biciclette||1948|Lamberto Maggiorani|Un padre e un figlio attraversano Roma cercando due ruote. Senza, non c'è lavoro.|Drammatico|Vittorio De Sica
+Bastardi senza gloria|Inglourious Basterds|2009|Brad Pitt|Attenti a come ordinate tre bicchieri: un dito sbagliato può tradire un accento perfetto.|Guerra|Quentin Tarantino
+Will Hunting - Genio ribelle|Good Will Hunting|1997|Matt Damon|Chi lava i pavimenti risolve l'equazione. Ma ci vuole un amico per sentirsi dire: non è colpa tua.|Drammatico|Gus Van Sant
+Full Metal Jacket||1987|Matthew Modine|Prima ti urlano contro finché non hai più un nome. Poi ti mandano in guerra.|Guerra|Stanley Kubrick
+Se mi lasci ti cancello|Eternal Sunshine of the Spotless Mind|2004|Jim Carrey|Puoi far sparire qualcuno dai ricordi, ma forse vi ritroverete sulla stessa spiaggia d'inverno.|Sentimentale fantastico|Michel Gondry
+Quarto potere|Citizen Kane|1941|Orson Welles|Aveva tutto. Sul letto di morte chiese solo di uno slittino.|Drammatico|Orson Welles
+Arancia meccanica|A Clockwork Orange|1971|Malcolm McDowell|Latte, bombetta e Beethoven. Poi qualcuno gli tiene gli occhi aperti per farlo diventare buono.|Fantascienza distopica|Stanley Kubrick
+2001: Odissea nello spazio|2001: A Space Odyssey|1968|Keir Dullea|Un osso lanciato in aria diventa un'astronave. E una voce gentile si rifiuta di aprire la porta.|Fantascienza|Stanley Kubrick
+The Wolf of Wall Street||2013|Leonardo DiCaprio|Vendimi questa penna. Poi compra uno yacht, e affondalo.|Commedia biografica|Martin Scorsese
+The Truman Show||1998|Jim Carrey|Il cielo ha una porta. E casomai non vi rivedessi: buon pomeriggio, buonasera e buonanotte.|Commedia drammatica|Peter Weir
+The Sixth Sense - Il sesto senso|The Sixth Sense|1999|Bruce Willis|Un bambino vede chi non sa di essersene andato. Qualcuno dovrebbe farsi una domanda.|Thriller soprannaturale|M. Night Shyamalan
+Taxi Driver||1976|Robert De Niro|Chi non dorme guida di notte. E allo specchio chiede: ma dici a me?|Drammatico|Martin Scorsese
+A qualcuno piace caldo|Some Like It Hot|1959|Marilyn Monroe|Per sfuggire ai gangster, due musicisti si mettono i tacchi. Del resto, nessuno è perfetto.|Commedia|Billy Wilder
+Shutter Island||2010|Leonardo DiCaprio|Su un'isola in tempesta manca una paziente. Forse l'indagine è la cura.|Thriller psicologico|Martin Scorsese
+Kill Bill: Volume 1|Kill Bill: Vol. 1|2003|Uma Thurman|Una sposa si sveglia dopo quattro anni con una lista di nomi e una tuta gialla.|Azione|Quentin Tarantino
+Jurassic Park||1993|Sam Neill|Quando l'acqua nel bicchiere trema, il parco è già fuori controllo.|Avventura|Steven Spielberg
+Via col vento|Gone with the Wind|1939|Vivien Leigh|Lui, francamente, se ne infischia. Lei ci penserà domani.|Sentimentale|Victor Fleming
+Trappola di cristallo|Die Hard|1988|Bruce Willis|Vigilia di Natale, un grattacielo, un poliziotto. E i vetri per terra, quando sei scalzo.|Azione|John McTiernan
+Il mago di Oz|The Wizard of Oz|1939|Judy Garland|Il mondo diventa a colori, la strada è gialla, ma nessun posto è bello come casa.|Musical fantastico|Victor Fleming
+L'esorcista|The Exorcist|1973|Ellen Burstyn|In una cameretta fa sempre più freddo, e la voce che parla non è quella della bambina.|Horror|William Friedkin
+Rocky||1976|Sylvester Stallone|Non deve vincere: gli basta essere ancora in piedi all'ultima campana. E poi chiamare lei.|Sportivo|John G. Avildsen
+Lo squalo|Jaws|1975|Roy Scheider|Due sole note, una spiaggia affollata e il sospetto di avere bisogno di una barca più grande.|Thriller|Steven Spielberg
+L'attimo fuggente|Dead Poets Society|1989|Robin Williams|Salire su un banco serve a guardare le cose da un'altra angolazione. Grazie, capitano.|Drammatico|Peter Weir
+Blade Runner||1982|Harrison Ford|Ha visto cose che noi umani non potremmo immaginare. Andranno perdute, sotto la pioggia.|Fantascienza|Ridley Scott`
+.split('\n').map(l=>{const[t,o,y,a,c,g,r]=l.split('|');return{id:o||t,t,o,y:+y,a,c,g,r}});
 // Server pubblici che fanno da ponte fra i telefoni. Si usano insieme: se uno non risponde, basta l'altro.
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const link=c=>location.href.split(/[?#]/)[0]+'?s='+c;
@@ -231,6 +237,9 @@ const load=(k,d,s=localStorage)=>{try{return JSON.parse(s.getItem(k))??d}catch{r
 const store=(k,v,s)=>{try{(s||localStorage).setItem(k,JSON.stringify(v))}catch{}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const face=f=>`<div class="c"><span>${esc(f.c)}</span></div><div class="r"><b>${esc(f.t)}</b>${f.o?`<span>${esc(f.o)}</span> · `:''}<i>${f.y}</i> · ${esc(f.a)}</div>`;
+const HINTS=['Epoca e genere','Regista','Attore'];
+const hintsOf=f=>[`${f.g}, anni\u00a0${f.y<2000?String(f.y).slice(2,3)+'0':String(f.y).slice(0,3)+'0'}`,f.r,f.a];
+const hintRows=a=>HINTS.map((l,i)=>`<div class="${a[i]?'on':''}"><dt>${l}</dt><dd>${a[i]?esc(a[i]):'–'}</dd></div>`).join('');
 const cleanName=s=>String(s??'').trim().slice(0,20)||'Senza nome';
 
 let role='',room=null,name=load('film-nome','');
@@ -243,7 +252,7 @@ function show(r){role=r;try{sessionStorage.setItem('film-ruolo',JSON.stringify(r
   for(const s of['home','read','host','play'])$(s).hidden=s!==(r||'home');
   scrollTo(0,0);
   if(r==='host')hostStart();if(r==='play')playStart();
-  if(!r||r==='read'){room?.leave();room=null;since=0;hid=''}}
+  if(!r||r==='read'){room?.leave();room=null;hid=''}}
 
 // ---- carte da leggere
 function list(){const[a,b]=$('era').value.split('-').map(Number);$('list').innerHTML=F.filter(f=>f.y>=a&&f.y<=b).map(f=>`<article class="card">${face(f)}</article>`).join('')}
@@ -252,24 +261,27 @@ $('hide1').onchange=e=>$('list').classList.toggle('nores',e.target.checked);
 
 // ---- stanza: la presenza di ognuno è visibile a tutti
 const peers=()=>room?room.peers():[];
-const hostPeer=()=>peers().filter(p=>p.presence.role==='host'&&p.presence.st).sort((a,b)=>a.presence.since-b.presence.since||(a.peer<b.peer?-1:1))[0];
+const hostPeer=()=>peers().filter(p=>p.presence.role==='host'&&p.presence.st).sort((a,b)=>a.presence.since-b.presence.since||b.presence.boot-a.presence.boot||(a.peer<b.peer?-1:1))[0];
 function players(){const m=new Map();for(const p of peers()){const q=p.presence;if(q.role==='p'&&typeof q.pid==='string'&&/^[a-z0-9]{1,12}$/.test(q.pid)){const o=m.get(q.pid);if(!o||p.updatedAt>o.p.updatedAt)m.set(q.pid,{p,name:cleanName(q.name),b:q.b})}}return m}
 const send=o=>room?.presence(o).catch(()=>{});
 
 // ---- conduttore: decide l'ordine con l'orologio del proprio dispositivo
 // ph: lobby | open (buzzer attivi) | turn (qualcuno risponde) | done
 let H=load('film-partita',null);
-if(!H||!Array.isArray(H.q)||!H.q.every(i=>by[i]))H={q:[],i:-1,ph:'lobby',n:0,ord:[],out:[],sc:{},nm:{},share:false};
+if(!H||!Array.isArray(H.q)||!H.q.every(i=>by[i]))H={q:[],i:-1,ph:'lobby',n:0,ord:[],out:[],sc:{},nm:{}};
+H.k=H.k||0;
 if(!okCode(H.code))H.code=newCode();
+// dopo un ricaricamento 'since' resta uguale e 'boot' cresce: i giocatori passano subito alla connessione nuova
+const BOOT=Date.now();
 let timer=0,pong={},since=0;
 const card=()=>by[H.q[H.i]];
 function hostStart(){enter(H.code);$('hcode').textContent=H.code;const q=qrcode(0,'M');q.addData(link(H.code));q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:4,scalable:true});
-  since=since||Date.now();$('share').checked=H.share;pub()}
+  since=H.since=H.since||Date.now();pub()}
 function pub(){store('film-partita',H);
   const f=card(),st={ph:H.ph,n:H.n,ord:H.ord.slice(0,8),out:H.out,sc:H.sc};
-  if(f&&H.share&&H.ph!=='lobby')st.c=f.c;
+  if(f&&H.ph!=='lobby'){st.c=f.c;st.h=hintsOf(f).slice(0,H.k)}
   if(f&&H.ph==='done')st.t=`${f.t} (${f.y})`;
-  send({role:'host',since,st,pong});drawHost()}
+  send({role:'host',since,boot:BOOT,st,pong});drawHost()}
 const nameOf=i=>players().get(i)?.name||H.nm[i]||'Giocatore';
 const first=()=>H.ord.find(o=>!H.out.includes(o[0]));
 function collect(){ // chiamata a ogni cambiamento della stanza
@@ -287,33 +299,36 @@ function collect(){ // chiamata a ogni cambiamento della stanza
   if(H.ph==='open'&&first()&&!timer)timer=setTimeout(()=>{timer=0;if(H.ph==='open'&&first()){H.ph='turn';pub()}},400);
   if(ch)pub();else drawHost()}
 function next(){if(H.i>=H.q.length-1){H.q=shuffle(F.map(f=>f.id));H.i=-1}
-  clearTimeout(timer);timer=0;H.i++;H.ph='open';H.n=Date.now();H.ord=[];H.out=[];pub()}
+  clearTimeout(timer);timer=0;H.i++;H.ph='open';H.n=Date.now();H.ord=[];H.out=[];H.k=0;pub()}
+// un nuovo aiuto riapre i buzzer a tutti, anche a chi aveva sbagliato
+function help(){if(H.ph!=='open'||H.k>2||first())return;H.k++;H.n=Date.now();H.ord=[];H.out=[];pub()}
+const allOut=()=>{const a=[...players().keys()];return a.length>0&&a.every(i=>H.out.includes(i))};
 function right(){const f=first();if(!f)return;H.sc[f[0]]=(H.sc[f[0]]||0)+1;H.ph='done';pub()}
 function wrong(){const f=first();if(!f)return;H.out.push(f[0]);
-  const all=[...players().keys()];H.ph=first()?'turn':all.length&&all.every(i=>H.out.includes(i))?'done':'open';pub()}
+  H.ph=first()?'turn':allOut()&&H.k>2?'done':'open';pub()}
 let hsig='';
 function drawHost(){if(role!=='host')return;
   const f=card(),P=players(),L=first(),other=hostPeer(),dup=other&&!other.sameTab;
-  $('hnet').textContent=!room?'Collegamento in corso…':!room.connected()?'Collegamento in corso… Controlla di avere internet.':dup?'C’è già un altro conduttore collegato: i buzzer seguono il primo arrivato.':H.ph==='open'?'Buzzer attivi: leggi l’indizio ad alta voce.':'';
+  $('hnet').textContent=!room?'Collegamento in corso…':!room.connected()?'Collegamento in corso… Controlla di avere internet.':dup?'C’è già un altro conduttore collegato: i buzzer seguono il primo arrivato.':H.ph==='open'?allOut()?'Hanno sbagliato tutti: mostra un aiuto per riaprire i buzzer.':'Buzzer attivi: tutti vedono l’indizio.':'';
   $('hnet').hidden=!$('hnet').textContent;
   const T=$('hturn');T.hidden=H.ph!=='turn'||!L;
   if(!T.hidden){const rest=H.ord.filter(o=>o!==L&&!H.out.includes(o[0]));
     T.innerHTML=`Risponde ${esc(nameOf(L[0]))}<small>${rest.length?'Poi '+rest.slice(0,4).map(o=>`${esc(nameOf(o[0]))} (+${Math.max(0,(o[1]-L[1])/1000).toFixed(2).replace('.',',')} s)`).join(', '):'Dopo '+((L[1]-H.n)/1000).toFixed(1).replace('.',',')+' secondi'}</small>`}
   const ids=[...new Set([...P.keys(),...Object.keys(H.sc).filter(i=>H.sc[i])])].sort((a,b)=>(H.sc[b]||0)-(H.sc[a]||0)||nameOf(a).localeCompare(nameOf(b)));
-  const sig=JSON.stringify([H.ph,H.i,H.n,ids.map(i=>[i,H.sc[i],nameOf(i),P.has(i),H.out.includes(i)])]);if(sig===hsig)return;hsig=sig;
+  const sig=JSON.stringify([H.ph,H.i,H.n,H.k,ids.map(i=>[i,H.sc[i],nameOf(i),P.has(i),H.out.includes(i)])]);if(sig===hsig)return;hsig=sig;
   $('hcard').innerHTML=f&&H.ph!=='lobby'?face(f):'<div class="c"><span>Quando i giocatori compaiono qui sotto, pesca la prima carta.</span></div>';
+  $('hhints').hidden=!f||H.ph==='lobby';if(f)$('hhints').innerHTML=hintRows(hintsOf(f).slice(0,H.k));
   $('hact').innerHTML=(H.ph==='turn'?'<button data-a="wrong">Sbagliata</button><button data-a="right" class="go">Giusta, un punto</button>':
-    H.ph==='open'?'<button data-a="skip">Nessuno la sa</button>':`<button data-a="next" class="go">${H.ph==='lobby'?'Inizia la partita':'Prossima carta'}</button>`);
+    H.ph==='open'?(H.k<3?`<button data-a="help" class="go">Mostra aiuto ${H.k+1}: ${HINTS[H.k].toLowerCase()}</button>`:'')+'<button data-a="skip">Svela la risposta</button>':`<button data-a="next" class="go">${H.ph==='lobby'?'Inizia la partita':'Prossima carta'}</button>`);
   $('hlist').innerHTML=ids.map(i=>`<li class="${P.has(i)&&!H.out.includes(i)?'':'off'}"><span>${esc(nameOf(i))}${P.has(i)?H.out.includes(i)&&H.ph!=='done'?' · ha sbagliato':'':' · scollegato'}</span><button data-s="-1" data-i="${esc(i)}" aria-label="Togli un punto">−</button><b>${H.sc[i]||0}</b><button data-s="1" data-i="${esc(i)}" aria-label="Aggiungi un punto">+</button></li>`).join('')||'<li><span>Ancora nessuno.</span></li>'}
-$('hact').onclick=e=>{const a=e.target.dataset.a;if(a==='next')next();if(a==='right')right();if(a==='wrong')wrong();if(a==='skip'){H.ph='done';pub()}};
+$('hact').onclick=e=>{const a=e.target.dataset.a;if(a==='next')next();if(a==='right')right();if(a==='wrong')wrong();if(a==='help')help();if(a==='skip'){H.ph='done';pub()}};
 $('hlist').onclick=e=>{const d=e.target.dataset;if(d.s){H.sc[d.i]=Math.max(0,(H.sc[d.i]||0)+ +d.s);pub()}};
 $('hide2').onchange=e=>$('hcard').classList.toggle('nores',e.target.checked);
-$('share').onchange=e=>{H.share=e.target.checked;pub()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link(H.code));$('copy').textContent='Link copiato'}catch{$('copy').textContent=link(H.code)}};
 $('zero').onclick=()=>{const z=$('zero');if(z.dataset.ok){H.sc={};hsig='';delete z.dataset.ok;z.textContent='Azzera i punti';collect();pub()}else{z.dataset.ok=1;z.textContent='Tocca ancora per azzerare';setTimeout(()=>{delete z.dataset.ok;z.textContent='Azzera i punti'},3000)}};
 
 // ---- giocatore: stima l'orologio del conduttore, poi firma il tocco con quell'ora
-let off=null,rtt=1e9,ping=0,sent=0,tries=0,hid='',mine=null,lastN=0;
+let off=null,rtt=1e9,ping=0,sent=0,tries=0,hid='',mine=null,lastN=0,phs='';
 function playStart(){enter(code);send({role:'p',pid,name,b:mine});drawPlay();ask();navigator.wakeLock?.request('screen').catch(()=>{})}
 function ask(){if(role!=='play'||!hostPeer())return;ping=(ping+1)%1e6;sent=Date.now();send({ping})}
 function sync(){const h=hostPeer();if(!h)return;
@@ -333,13 +348,14 @@ function drawPlay(){if(role!=='play')return;
   else{const out=Array.isArray(st.out)?st.out:[],ord=Array.isArray(st.ord)?st.ord:[],L=ord.find(o=>!out.includes(o[0])),pressed=mine?.[0]===st.n;
     if(st.ph==='lobby')m=`Ciao ${name}! La partita sta per iniziare.`;
     else if(st.ph==='done'){l='Stop';m=st.t?`Era ${st.t}.`:''}
-    else if(out.includes(pid)){l='Fuori';m='Risposta sbagliata: rientri alla prossima carta.'}
+    else if(out.includes(pid)){l='Fuori';m='Risposta sbagliata: rientri al prossimo aiuto.'}
     else if(st.ph==='turn'&&L){if(L[0]===pid){l='Tocca a te!';me=true;m='Sei il primo: dai la tua risposta.'}
       else{l=nm(L[0]);const k=ord.filter(o=>!out.includes(o[0])).findIndex(o=>o[0]===pid);on=!pressed;m=pressed?(k>0?`Risponde ${l}. Tu sei in coda, posizione ${k+1}.`:`Risponde ${l}.`):`Risponde ${l}. Premi per metterti in coda.`}}
     else if(pressed){l='Premuto';m='Vediamo chi è stato il primo…'}
     else{l='Buzz!';on=true;m='Premi appena sai il film.'}}
   B.disabled=!on;B.classList.toggle('me',me);B.classList.toggle('long',l.length>9);B.textContent=l;if($('pmsg').textContent!==m)$('pmsg').textContent=m;
-  $('pclue').hidden=typeof st?.c!=='string';$('pclue').textContent=st?.c||'';
+  const cl=typeof st?.c==='string'?st.c:'';$('pcard').hidden=$('phints').hidden=!cl;if($('pclue').textContent!==cl)$('pclue').textContent=cl;
+  const hh=hintRows(Array.isArray(st?.h)?st.h:[]);if(hh!==phs)$('phints').innerHTML=phs=hh;
   const sc=st?.sc||{};
   $('plist').innerHTML=st?[...P].sort((a,b)=>(+sc[b[0]]||0)-(+sc[a[0]]||0)).map(([i,x])=>`<li><span>${esc(x.name)}${i===pid?' (tu)':''}</span><b>${+sc[i]||0}</b></li>`).join(''):''}
 
